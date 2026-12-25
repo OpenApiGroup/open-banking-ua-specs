@@ -13,15 +13,15 @@ info:
     name: Creative Commons Attribution 4.0 International Public License
     url: https://creativecommons.org/licenses/by/4.0/
   title: Відкритий банкінг в Україні. Специфікація API ініціювання платежу (PIS - Payment Initiation Service)
-  version: "2.0"
+  version: "2.1"
   x-references:
     documents:
       - document:
         title: Відкритий банкінг в Україні. Специфікація API ініціювання платежу (PIS - Payment Initiation Service)
-        version: "2.0"
+        version: "2.1"
       - document:
         title: Відкритий банкінг в Україні. Протокол функцій та заходів безпеки у відкритому банкінгу
-        version: "2.0"
+        version: "2.1"
 
 externalDocs:
   description: |
@@ -363,6 +363,18 @@ paths:
         - $ref: '#/components/parameters/HEADER_digest'
         - $ref: '#/components/parameters/HEADER_xJwsSignature'
         - $ref: '#/components/parameters/HEADER_xRequestId'
+        - $ref: '#/components/parameters/HEADER_psuIpAddress_optional'
+        - $ref: '#/components/parameters/HEADER_psuIpPort'
+        - $ref: '#/components/parameters/HEADER_psuAccept'
+        - $ref: '#/components/parameters/HEADER_psuAcceptCharset'
+        - $ref: '#/components/parameters/HEADER_psuAcceptEncoding'
+        - $ref: '#/components/parameters/HEADER_psuAcceptLanguage'
+        - $ref: '#/components/parameters/HEADER_psuUserAgent'
+        - $ref: '#/components/parameters/HEADER_psuHttpMethod'
+        - $ref: '#/components/parameters/HEADER_psuDeviceId'
+        - $ref: '#/components/parameters/HEADER_psuGeoLocation'
+        - $ref: '#/components/parameters/HEADER_psuCorporateId'
+        - $ref: '#/components/parameters/HEADER_psuCorporateIdType'
       responses:
         '200':
           $ref: '#/components/responses/Ok_200_PIS_Status'
@@ -1236,6 +1248,102 @@ components:
         href:
           description: |
           type: string
+    rfrdDocInf:
+      description: |
+        Referred Document Information (RfrdDocInf). Structure according to the NBU specification ISO 20022 pacs.008, section 3.3 \"Remittance Information\".
+      type: object
+      properties:
+        tp:
+          description: |
+            Document type.
+          type: object
+          required:
+            - cdOrPrtry
+          properties:
+            cdOrPrtry:
+              type: object
+              required:
+                - prtry
+              properties:
+                prtry:
+                  $ref: '#/components/schemas/Max35Text'
+        nb:
+          description: |
+            Document number.
+          allOf:
+            - $ref: '#/components/schemas/Max35Text'
+        rltdDt:
+          description: |
+            Document date.
+          allOf:
+            - $ref: '#/components/schemas/ISODate'
+        lineDtls:
+          description: |
+            Line details of the document.
+          type: array
+          items:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: array
+                minItems: 1
+                items:
+                  type: object
+                  properties:
+                    tp:
+                      type: object
+                      required:
+                        - cdOrPrtry
+                      properties:
+                        cdOrPrtry:
+                          description: |
+                            Exactly one of cd (ExternalDocumentLineType1Code) or prtry.
+                          type: object
+                          properties:
+                            cd:
+                              type: string
+                              maxLength: 4
+                            prtry:
+                              $ref: '#/components/schemas/Max35Text'
+                          oneOf:
+                            - required:
+                                - cd
+                            - required:
+                                - prtry
+                    nb:
+                      $ref: '#/components/schemas/Max35Text'
+                    rltdDt:
+                      $ref: '#/components/schemas/ISODate'
+              desc:
+                $ref: '#/components/schemas/Max2048Text'
+              amt:
+                type: object
+                properties:
+                  duePyblAmt:
+                    $ref: '#/components/schemas/amount'
+                  cdtNoteAmt:
+                    $ref: '#/components/schemas/amount'
+                  adjstmntAmtAndRsn:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - amt
+                      properties:
+                        amt:
+                          $ref: '#/components/schemas/amount'
+                        cdtDbtInd:
+                          type: string
+                          enum:
+                            - CRDT
+                            - DBIT
+                        rsn:
+                          type: string
+                          maxLength: 4
+                        addtlInf:
+                          $ref: '#/components/schemas/Max140Text'
     remittance:
       description: |
         See document \"openFinance API Framework Data Dictionary\", section \"Remittance\" for more details.
@@ -1261,24 +1369,35 @@ components:
         rfrdDocInf:
           description: |
             See document \"Cпецифікація API ініціювання платежу (PIS)\" for more details.
-          type: object
+          allOf:
+            - $ref: '#/components/schemas/rfrdDocInf'
         taxRmt:
           description: |
-            See document \"Cпецифікація API ініціювання платежу (PIS)\" for more details. 
-          type: array
-          items:
-              type: object 
-              properties: 
-                tp:
-                  $ref: '#/components/schemas/Max35Text' 
-                certId:
-                  $ref: '#/components/schemas/Max35Text'
-                addtlInf:
-                  $ref: '#/components/schemas/Max140Text'
+            See document \"Cпецифікація API ініціювання платежу (PIS)\" for more details.
+          type: object
+          properties:
+            tp:
+              $ref: '#/components/schemas/Max35Text'
+            certId:
+              $ref: '#/components/schemas/Max35Text'
+            addtlInf:
+              $ref: '#/components/schemas/Max140Text'
         addtlRmtInf:
           description: |
-            See document \"Cпецифікація API ініціювання платежу (PIS)\" for more details.   
-            $ref: '#/components/schemas/Max140Text'         
+            See document \"Cпецифікація API ініціювання платежу (PIS)\" for more details.
+          type: string
+      example:
+        rfrdDocInf:
+          tp:
+            cdOrPrtry:
+              prtry: 'Рахунок'
+          nb: '15'
+          rltdDt: '2026-12-01'
+        taxRmt:
+          tp: '11010100'
+          certId: '101'
+          addtlInf: 'Податок на доходи фізичних осіб'
+        addtlRmtInf: 'Оплата за рахунком № 15'
     MessageCode_PushAisSpecific_400:
       description: |
         See document \"Відкритий банкінг в Україні. Data Dictionary" for more details.
@@ -1470,14 +1589,12 @@ components:
       description: |
         See document \"openFinance API Framework Data Dictionary\", section \"Other ISO-related basic Types\" for more details.
       type: string
-      pattern: '[A-Z]{2,2}[0-9]{2,2}[a-zA-Z0-9]{1,30}'
-      example: 'FR7612345987650123456789014'
+      pattern: 'UA[0-9]{27,27}'
+      example: 'UA233077700000026205011558000'
     additionalRequestInformation:
       description: |
         See document \"openFinance API Framework Data Dictionary\", section \"Additional Request Information\" for more details.
       type: object
-      required:
-        - requestedExpiryDateTime
       properties:
         paymentConditions:
           description: |
@@ -2774,7 +2891,7 @@ components:
         - RCVD
         - PDNG
         - RJCT
-        - CANC - в Україні не використовується
+        - CANC
         - ACFC - в Україні не використовується
         - PATC
         - PART - в Україні не використовується
@@ -3255,8 +3372,6 @@ components:
         - type: object
           description: |
             Payment data model for Single Payments
-          required:
-            - debtorAccount
           properties:
             debtorAccount:
               description: |
@@ -3521,6 +3636,9 @@ components:
         - type: object
           description: |
             Payment data model for Single Payments
+          required:
+            - creditor
+            - transactionStatus
           properties:
             debtorAccount:
               description: |
@@ -3761,7 +3879,7 @@ components:
               such as commercial invoices in an accounts' receivable system, in an unstructured form.
           type: array
           minItems: 1
-          maxItems: 1
+          maxItems: 3
           items:
             $ref: '#/components/schemas/Max140Text'
           example:
@@ -3772,6 +3890,7 @@ components:
               that the payment is intended to settle, such as commercial invoices in an accounts' receivable system,
               in a structured form.
           type: array
+          maxItems: 1
           items:
               $ref: '#/components/schemas/remittance'      
         additionalRequestInformation:
@@ -3917,6 +4036,18 @@ components:
             Party to which an amount of money is due.
           allOf:
             - $ref: '#/components/schemas/partyDescription'
+            - type: object
+              properties:
+                creditorId:
+                  description: |
+                    See document \"Cпецифікація API ініціювання платежу (PIS)\" for more details.
+                  allOf:
+                    - $ref: '#/components/schemas/Max140Text'
+                creditorIdType:
+                  description: |
+                    See document \"Cпецифікація API ініціювання платежу (PIS)\" for more details.
+                  allOf:
+                    - $ref: '#/components/schemas/creditorIdType'
         ultimateCreditor:
           description: |
             Ultimate party to which an amount of money is due.
@@ -3946,6 +4077,7 @@ components:
               Information supplied to enable the matching/reconciliation of an entry with the items that the payment is intended to settle, 
               such as commercial invoices in an accounts' receivable system, in a structured form.
           type: array
+          maxItems: 1
           items:
             $ref: '#/components/schemas/remittance'
           example: []
@@ -4757,6 +4889,8 @@ components:
       type: string
       enum:
         - AM04
+        - AM21
+        - BEXX
         - DS0C
         - DS0D
         - DS0A
@@ -5234,6 +5368,7 @@ components:
               that the payment is intended to settle, such as commercial invoices in an accounts' receivable system,
               in a structured form.
           type: array
+          maxItems: 1
           items:
             $ref: '#/components/schemas/remittance'        
         additionalRequestInformation:
@@ -5676,12 +5811,11 @@ components:
       name: PSU-Device-ID
       in: header
       description: |
-        UUID (Universally Unique Identifier) for a device, which is used by the PSU, if available.
-        UUID identifies either a device or a device dependant application installation.
+        UUID (Universally Unique Identifier) or IMEI for a device, which is used by the PSU, if available.
+        UUID/IMEI identifies either a device or a device dependant application installation.
         In case of an installation identification this ID needs to be unaltered until removal from device.
       schema:
         type: string
-        format: uuid
       required: false
       example: '99435c7e-ad88-49ec-a2ad-99ddcb1f5555'
     PATH_paymentProduct_all:
@@ -5811,7 +5945,7 @@ components:
       required: false # conditional
       example: 'SHA-256=hl1/Eps8BEQW58FJhDApwJXjGY4nr1ArGDHIT25vq6A='
     HEADER_tppRejectionNoFundsPreferred:
-      name: TPP-Rejection-NoFunds-Preferred
+      name: Client-Rejection-NoFunds-Preferred
       in: header
       description: |
         If it equals \"true\" then the TPP prefers a rejection of the payment initiation in case the ASPSP is 
@@ -5837,35 +5971,18 @@ components:
       name: payment-product
       in: path
       description: |
-        The addressed payment product endpoint, e.g. for SEPA Credit Transfers (SCT).
+        The addressed payment product endpoint.
         The ASPSP will publish which of the payment products/endpoints will be supported.
         The following payment products are supported:
-          - For request bodies with JSON encoding:
-          -- sepa-credit-transfers
-          -- instant-sepa-credit-transfers
-          -- target-2-payments
-          -- cross-border-credit-transfers
-          - For request bodies with XML encoding (ISO20022 pain.001):
-          -- pain.001-sepa-credit-transfers
-          -- pain.001-instant-sepa-credit-transfers
-          -- pain.001-target-2-payments
-          -- pain.001-cross-border-credit-transfers
-        The ASPSP will publish which of the payment products/endpoints will be supported. 
-        For definitions of basic non euro generic products see [oFA PFDom].
-        Further products might be published by the ASPSP within its XS2A documentation. These new product types will end in further endpoints of the XS2A Interface. 
+          - instant-credit-transfers
+          - credit-transfers
       required: true
       schema:
         type: string
         enum:
-          - sepa-credit-transfers
-          - instant-sepa-credit-transfers
-          - target-2-payments
-          - cross-border-credit-transfers
-          - pain.001-sepa-credit-transfers
-          - pain.001-instant-sepa-credit-transfers
-          - pain.001-target-2-payments
-          - pain.001-cross-border-credit-transfers
-      example: 'sepa-credit-transfers'
+          - instant-credit-transfers
+          - credit-transfers
+      example: 'credit-transfers'
     PATH_resourcePath:
       name: resource-path
       in: path
@@ -6003,7 +6120,7 @@ components:
         logging entries to enhance communication between ASPSP and PSU or ASPSP and API Client.
         This header might be ignored by the ASPSP. 
       schema:
-        type: string
+        $ref: '#/components/schemas/Max140Text'
       required: false
       example: 'ClientBrandB'
     HEADER_psuCorporateIdType: 
@@ -6070,7 +6187,7 @@ components:
     X-Reference-API-Version:
       description: 
         See document \"Відкритий банкінг в Україні. Протокол функцій та заходів безпеки"\ for more details.
-      required: true
+      required: false
       schema:
         type: string
       example: '2.2'
@@ -6135,6 +6252,14 @@ components:
         type: string
         format: url
       required: false
+      example: 'https://testbank.com/xs2a/v2/consents/account-access/123cons456'
+    Location_mandatory:
+      description: |
+        Location of the created resource.
+      schema:
+        type: string
+        format: url
+      required: true
       example: 'https://testbank.com/xs2a/v2/consents/account-access/123cons456'
   responses:
     Ok_200_PIS_Payment:
@@ -6528,7 +6653,7 @@ components:
         ASPSP-Notification-Content:
           $ref: '#/components/headers/ASPSP-Notification-Content'
         Location:
-          $ref: '#/components/headers/Location'
+          $ref: '#/components/headers/Location_mandatory'
         X-Request-ID:
           $ref: '#/components/headers/X-Request-ID'
       description: CREATED
@@ -7114,7 +7239,7 @@ components:
                   Should refer to next steps if the problem can be resolved via the interface e.g. for re-submission of credentials.
                 allOf:
                   - $ref: '#/components/schemas/_links_200_GET_AUTHORISATION_STATUS'
-              tppMessages:
+              apiClientMessages:
                 description: |
                    Messages to the TPP on operational issues.
                 type: array
