@@ -11,7 +11,7 @@ info:
     name: Creative Commons Attribution 4.0 International Public License
     url: https://creativecommons.org/licenses/by/4.0/
   title: Відкритий банкінг в Україні. Специфікація API згоди
-  version: "2.0"
+  version: "2.1"
   x-references:
     documents:
       - document:
@@ -680,6 +680,16 @@ paths:
         - $ref: '#/components/parameters/HEADER_digest'
         - $ref: '#/components/parameters/HEADER_xJwsSignature'
         - $ref: '#/components/parameters/HEADER_xRequestId'
+        - $ref: '#/components/parameters/HEADER_psuIpAddress_optional'
+        - $ref: '#/components/parameters/HEADER_psuIpPort'
+        - $ref: '#/components/parameters/HEADER_psuAccept'
+        - $ref: '#/components/parameters/HEADER_psuAcceptCharset'
+        - $ref: '#/components/parameters/HEADER_psuAcceptEncoding'
+        - $ref: '#/components/parameters/HEADER_psuAcceptLanguage'
+        - $ref: '#/components/parameters/HEADER_psuUserAgent'
+        - $ref: '#/components/parameters/HEADER_psuHttpMethod'
+        - $ref: '#/components/parameters/HEADER_psuDeviceId'
+        - $ref: '#/components/parameters/HEADER_psuGeoLocation'
       responses:
         '200':
           $ref: '#/components/responses/OK_200_CONSENTSTATUS'
@@ -1093,7 +1103,6 @@ components:
         See document \"Відкритий банкінг в Україні. Специфікація API згоди"\ for more details.
       type: string
       enum: 
-        - ais
         - accountDetails
         - balances
         - transactions
@@ -3901,12 +3910,11 @@ components:
       name: PSU-Device-ID
       in: header
       description: |
-        UUID (Universally Unique Identifier) for a device, which is used by the PSU, if available.
-        UUID identifies either a device or a device dependant application installation.
+        UUID (Universally Unique Identifier) or IMEI for a device, which is used by the PSU, if available.
+        UUID/IMEI identifies either a device or a device dependant application installation.
         In case of an installation identification this ID needs to be unaltered until removal from device.
       schema:
         type: string
-        format: uuid
       required: false
       example: '99435c7e-ad88-49ec-a2ad-99ddcb1f5555'
     HEADER_psuUserAgent:
@@ -4179,7 +4187,7 @@ components:
     X-Reference-API-Version:
       description: 
         See document \"Відкритий банкінг в Україні. Протокол функцій та заходів безпеки"\ for more details.
-      required: true
+      required: false
       schema:
         type: string
       example: '2.2'
@@ -4254,6 +4262,14 @@ components:
         format: url
       required: false
       example: 'https://testbank.com/xs2a/v2/consents/account-access/123cons456'
+    Location_mandatory:
+      description: |
+        Location of the created resource.
+      schema:
+        type: string
+        format: url
+      required: true
+      example: 'https://testbank.com/xs2a/v2/consents/account-access/123cons456'
   responses:
     created_201_CONSENT_ACCOUNT:
       headers:
@@ -4270,7 +4286,7 @@ components:
         ASPSP-Notification-Content:
           $ref: '#/components/headers/ASPSP-Notification-Content'
         Location:
-          $ref: '#/components/headers/Location'
+          $ref: '#/components/headers/Location_mandatory'
         X-Request-ID:
           $ref: '#/components/headers/X-Request-ID'
         ASPSP-Multiple-Consent-Support:
@@ -4333,6 +4349,12 @@ components:
                   Text to be displayed to the PSU.
                 allOf:
                   - $ref: '#/components/schemas/Max500Text'
+              apiClientMessages:
+                description: |
+                  Messages to the API Client on operational issues.
+                type: array
+                items:
+                  $ref: '#/components/schemas/clientMessageInformation'
     OK_200_CONSENT_USERPARAMETERS:
       headers:
         X-Reference-API-Name:
@@ -5215,6 +5237,17 @@ components:
                 description: |
                 allOf:
                   - $ref: '#/components/schemas/Max500Text'
+              scaStatus:
+                description: |
+                  Status of the SCA process.
+                allOf:
+                  - $ref: '#/components/schemas/SCAStatus'
+              apiClientMessages:
+                description: |
+                  Messages to the API Client on operational issues.
+                type: array
+                items:
+                  $ref: '#/components/schemas/clientMessageInformation'
     decline_405_AUTHORISATION:
       headers:
         X-Reference-API-Name:
@@ -5293,7 +5326,7 @@ components:
                   Should refer to next steps if the problem can be resolved via the interface e.g. for re-submission of credentials.
                 allOf:
                   - $ref: '#/components/schemas/_links_200_GET_AUTHORISATION_STATUS'
-              tppMessages:
+              apiClientMessages:
                 description: |
                    Messages to the TPP on operational issues.
                 type: array
