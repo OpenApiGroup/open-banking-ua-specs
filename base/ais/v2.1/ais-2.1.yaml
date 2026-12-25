@@ -78,6 +78,15 @@ paths:
         - $ref: '#/components/parameters/HEADER_xJwsSignature'
         - $ref: '#/components/parameters/HEADER_xRequestId'
         - $ref: '#/components/parameters/HEADER_psuIpAddress_optional'
+        - $ref: '#/components/parameters/HEADER_psuIpPort'
+        - $ref: '#/components/parameters/HEADER_psuAccept'
+        - $ref: '#/components/parameters/HEADER_psuAcceptCharset'
+        - $ref: '#/components/parameters/HEADER_psuAcceptEncoding'
+        - $ref: '#/components/parameters/HEADER_psuAcceptLanguage'
+        - $ref: '#/components/parameters/HEADER_psuUserAgent'
+        - $ref: '#/components/parameters/HEADER_psuHttpMethod'
+        - $ref: '#/components/parameters/HEADER_psuDeviceId'
+        - $ref: '#/components/parameters/HEADER_psuGeoLocation'
         - $ref: '#/components/parameters/HEADER_consentId_mandatory'
       responses:
         '200':
@@ -172,6 +181,15 @@ paths:
         - $ref: '#/components/parameters/HEADER_xJwsSignature'
         - $ref: '#/components/parameters/HEADER_xRequestId'
         - $ref: '#/components/parameters/HEADER_psuIpAddress_optional'
+        - $ref: '#/components/parameters/HEADER_psuIpPort'
+        - $ref: '#/components/parameters/HEADER_psuAccept'
+        - $ref: '#/components/parameters/HEADER_psuAcceptCharset'
+        - $ref: '#/components/parameters/HEADER_psuAcceptEncoding'
+        - $ref: '#/components/parameters/HEADER_psuAcceptLanguage'
+        - $ref: '#/components/parameters/HEADER_psuUserAgent'
+        - $ref: '#/components/parameters/HEADER_psuHttpMethod'
+        - $ref: '#/components/parameters/HEADER_psuDeviceId'
+        - $ref: '#/components/parameters/HEADER_psuGeoLocation'
         - $ref: '#/components/parameters/HEADER_consentId_mandatory'
       responses:
         '200':
@@ -241,6 +259,15 @@ paths:
         - $ref: '#/components/parameters/HEADER_xJwsSignature'
         - $ref: '#/components/parameters/HEADER_xRequestId'
         - $ref: '#/components/parameters/HEADER_psuIpAddress_optional'
+        - $ref: '#/components/parameters/HEADER_psuIpPort'
+        - $ref: '#/components/parameters/HEADER_psuAccept'
+        - $ref: '#/components/parameters/HEADER_psuAcceptCharset'
+        - $ref: '#/components/parameters/HEADER_psuAcceptEncoding'
+        - $ref: '#/components/parameters/HEADER_psuAcceptLanguage'
+        - $ref: '#/components/parameters/HEADER_psuUserAgent'
+        - $ref: '#/components/parameters/HEADER_psuHttpMethod'
+        - $ref: '#/components/parameters/HEADER_psuDeviceId'
+        - $ref: '#/components/parameters/HEADER_psuGeoLocation'
         - $ref: '#/components/parameters/HEADER_consentId_mandatory'
       responses:
         '200':
@@ -756,6 +783,102 @@ components:
         href:
           description: |
           type: string
+    rfrdDocInf:
+      description: |
+        Referred Document Information (RfrdDocInf). Structure according to the NBU specification ISO 20022 pacs.008, section 3.3 \"Remittance Information\".
+      type: object
+      properties:
+        tp:
+          description: |
+            Document type.
+          type: object
+          required:
+            - cdOrPrtry
+          properties:
+            cdOrPrtry:
+              type: object
+              required:
+                - prtry
+              properties:
+                prtry:
+                  $ref: '#/components/schemas/Max35Text'
+        nb:
+          description: |
+            Document number.
+          allOf:
+            - $ref: '#/components/schemas/Max35Text'
+        rltdDt:
+          description: |
+            Document date.
+          allOf:
+            - $ref: '#/components/schemas/ISODate'
+        lineDtls:
+          description: |
+            Line details of the document.
+          type: array
+          items:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: array
+                minItems: 1
+                items:
+                  type: object
+                  properties:
+                    tp:
+                      type: object
+                      required:
+                        - cdOrPrtry
+                      properties:
+                        cdOrPrtry:
+                          description: |
+                            Exactly one of cd (ExternalDocumentLineType1Code) or prtry.
+                          type: object
+                          properties:
+                            cd:
+                              type: string
+                              maxLength: 4
+                            prtry:
+                              $ref: '#/components/schemas/Max35Text'
+                          oneOf:
+                            - required:
+                                - cd
+                            - required:
+                                - prtry
+                    nb:
+                      $ref: '#/components/schemas/Max35Text'
+                    rltdDt:
+                      $ref: '#/components/schemas/ISODate'
+              desc:
+                $ref: '#/components/schemas/Max2048Text'
+              amt:
+                type: object
+                properties:
+                  duePyblAmt:
+                    $ref: '#/components/schemas/amount'
+                  cdtNoteAmt:
+                    $ref: '#/components/schemas/amount'
+                  adjstmntAmtAndRsn:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - amt
+                      properties:
+                        amt:
+                          $ref: '#/components/schemas/amount'
+                        cdtDbtInd:
+                          type: string
+                          enum:
+                            - CRDT
+                            - DBIT
+                        rsn:
+                          type: string
+                          maxLength: 4
+                        addtlInf:
+                          $ref: '#/components/schemas/Max140Text'
     remittance:
       description: |
         See document \"Cпецифікація API отримання інформації по рахунку (AIS)\" for more details.
@@ -772,18 +895,44 @@ components:
             Reference information provided by the creditor to allow the identification of the underlying documents.
           allOf:
             - $ref: '#/components/schemas/creditorReferenceInformation'
-        RfrdDocInf:
+        rfrdDocInf:
           description: |
             See document \"Cпецифікація API отримання інформації по рахунку (AIS)\" for more details.
-        TaxRmt:
+          allOf:
+            - $ref: '#/components/schemas/rfrdDocInf'
+        taxRmt:
           description: |
             See document \"Cпецифікація API отримання інформації по рахунку (AIS)\" for more details.
+          type: object
+          properties:
+            tp:
+              $ref: '#/components/schemas/Max35Text'
+            certId:
+              $ref: '#/components/schemas/Max35Text'
+            addtlInf:
+              $ref: '#/components/schemas/Max140Text'
+        addtlRmtInf:
+          description: |
+            See document \"Cпецифікація API отримання інформації по рахунку (AIS)\" for more details.
+          type: string
         additionalRemittanceInformation:
           description: |
             Additional information to be displayed to the PSU e.g. within authorisation processes. This will not be used in related interbank payments.
           type: array
           items:
             $ref: '#/components/schemas/Max140Text'
+      example:
+        rfrdDocInf:
+          tp:
+            cdOrPrtry:
+              prtry: 'Рахунок'
+          nb: '15'
+          rltdDt: '2026-12-01'
+        taxRmt:
+          tp: '11010100'
+          certId: '101'
+          addtlInf: 'Податок на доходи фізичних осіб'
+        addtlRmtInf: 'Оплата за рахунком № 15'
     financialInstitutionIdentification:
       description: |
         See document \"openFinance API Framewok Data Dictionary\", section \"Financial Institution Identification\" for more details.
@@ -1025,6 +1174,7 @@ components:
         See document \"Відкритий банкінг в Україні. Специфікація API отримання інформації по рахунку (AIS - Account Information Service)\", section \"Read Account Transactions\" for more details.
       type: object
       required:
+        - transactionId
         - transactionAmount
       properties:
         transactionId:
@@ -1156,6 +1306,7 @@ components:
         remittanceInformationStructured:
           description: |
           type: array
+          maxItems: 1
           items: 
             $ref: '#/components/schemas/remittance'
         entryDetails:
@@ -3916,6 +4067,7 @@ components:
         remittanceInformationStructured:
           description: |
           type: array
+          maxItems: 1
           items:
             $ref: '#/components/schemas/remittance'
         purposeCode:
@@ -4141,6 +4293,36 @@ components:
       type: string
       maxLength: 1024
       example: 'Text, maximum of 1024 characters.'
+    clientMessageInformation:
+      description: |
+        See document \"openFinance API Framework Data Dictionary\", section \"Client Message Information\" for more details.
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          description: |
+            Only \"ERROR\" or \"WARNING\" permitted
+          type: string
+        code:
+          description: |
+          anyOf:
+            - $ref: '#/components/schemas/MessageCode_400_AIS'
+            - $ref: '#/components/schemas/MessageCode_401_AIS'
+            - $ref: '#/components/schemas/MessageCode_403_AIS'
+            - $ref: '#/components/schemas/MessageCode_404_AIS'
+            - $ref: '#/components/schemas/MessageCode_405_AIS'
+            - $ref: '#/components/schemas/MessageCode_409_AIS'
+        path:
+          description: |
+            Path of the element of the request message which provoked the error message, if applicable
+          type: string
+        text:
+          description: |
+            Additional explaining text.
+          allOf:
+            - $ref: '#/components/schemas/Max500Text'
     clientMessageInformation_400_AIS:
       type: object
       required:
@@ -4169,6 +4351,102 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/Max70Text'
+    HEADER_psuIpPort:
+      name: PSU-IP-Port
+      in: header
+      description: |
+        The forwarded IP Port header field consists of the corresponding HTTP request IP Port field between PSU and TPP, if available.
+      schema:
+        type: string
+      required: false
+      example: '1234'
+    HEADER_psuAccept:
+      name: PSU-Accept
+      in: header
+      description: |
+        The forwarded IP Accept header fields consist of the corresponding HTTP request Accept header fields between PSU and TPP, if available.
+      schema:
+        type: string
+      required: false
+      example: 'application/json'
+    HEADER_psuAcceptCharset:
+      name: PSU-Accept-Charset
+      in: header
+      description: |
+        The forwarded IP Accept header fields consist of the corresponding HTTP request Accept header fields between PSU and TPP, if available.
+      schema:
+        type: string
+      required: false
+      example: '*'
+    HEADER_psuAcceptEncoding:
+      name: PSU-Accept-Encoding
+      in: header
+      description: |
+        The forwarded IP Accept header fields consist of the corresponding HTTP request Accept header fields between PSU and TPP, if available.
+      schema:
+        type: string
+      required: false
+      example: '*'
+    HEADER_psuAcceptLanguage:
+      name: PSU-Accept-Language
+      in: header
+      description: |
+        The forwarded IP Accept header fields consist of the corresponding HTTP request Accept header fields between PSU and TPP, if available.
+      schema:
+        type: string
+      required: false
+      example: 'en-gb,en;0.8'
+    HEADER_psuUserAgent:
+      name: PSU-User-Agent
+      in: header
+      description: |
+        The forwarded Agent header field of the HTTP request between PSU and TPP, if available.
+      schema:
+        type: string
+      required: false
+      example: 'Mozilla/5.0 (Windows NT 10.0; WOW64; rv:54.0) Gecko/20100101 Firefox/54.0'
+    HEADER_psuHttpMethod:
+      name: PSU-Http-Method
+      in: header
+      description: |
+        HTTP method used at the PSU ? TPP interface, if available.
+        Valid values are:
+        * GET
+        * POST
+        * PUT
+        * PATCH
+        * DELETE
+      schema:
+        type: string
+        enum:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+      required: false
+      example: 'GET'
+    HEADER_psuDeviceId:
+      name: PSU-Device-ID
+      in: header
+      description: |
+        UUID (Universally Unique Identifier) or IMEI for a device, which is used by the PSU, if available.
+        UUID/IMEI identifies either a device or a device dependant application installation.
+        In case of an installation identification this ID needs to be unaltered until removal from device.
+      schema:
+        type: string
+      required: false
+      example: '99435c7e-ad88-49ec-a2ad-99ddcb1f5555'
+    HEADER_psuGeoLocation:
+      name: PSU-Geo-Location
+      in: header
+      description: |
+        The forwarded Geo Location of the corresponding http request between PSU and TPP if available.
+      schema:
+        type: string
+        pattern: 'GEO:-?[0-9]{1,2}\.[0-9]{6};-?[0-9]{1,3}\.[0-9]{6}'
+      required: false
+      example: 'GEO:52.506931;13.144558'
     HEADER_psuIpAddress_optional:
       name: PSU-IP-Address
       in: header
@@ -4347,7 +4625,7 @@ components:
     X-Reference-API-Version:
       description: 
         See document \"Відкритий банкінг в Україні. Протокол функцій та заходів безпеки"\ for more details.
-      required: true
+      required: false
       schema:
         type: string
       example: '2.2'
@@ -4463,6 +4741,17 @@ components:
                 type: array
                 items:
                   $ref: '#/components/schemas/accountDetails'
+              psuMessage:
+                description: |
+                  Text to be displayed to the PSU.
+                allOf:
+                  - $ref: '#/components/schemas/Max500Text'
+              apiClientMessages:
+                description: |
+                  Messages to the API Client on operational issues.
+                type: array
+                items:
+                  $ref: '#/components/schemas/clientMessageInformation'
     Ok_200_AISACCOUNTBALANCE:
       headers:
         X-Reference-API-Name:
@@ -4493,6 +4782,17 @@ components:
                 type: array
                 items:
                   $ref: '#/components/schemas/balance'
+              psuMessage:
+                description: |
+                  Text to be displayed to the PSU.
+                allOf:
+                  - $ref: '#/components/schemas/Max500Text'
+              apiClientMessages:
+                description: |
+                  Messages to the API Client on operational issues.
+                type: array
+                items:
+                  $ref: '#/components/schemas/clientMessageInformation'
     Ok_200_AISCARDACCOUNTDETAILS:
       headers:
         X-Reference-API-Name:
@@ -4658,8 +4958,7 @@ components:
             type: object
             required:
               - account
-              - size
-              - offset
+              - transactions
             properties:
               account:
                 description: |
@@ -4704,6 +5003,17 @@ components:
                   Remark: This feature shall only be used where camt-data is requested which has a huge size.
                 allOf:
                   - $ref: '#/components/schemas/_links_200_AISACCOUNTTXLIST'
+              psuMessage:
+                description: |
+                  Text to be displayed to the PSU.
+                allOf:
+                  - $ref: '#/components/schemas/Max500Text'
+              apiClientMessages:
+                description: |
+                  Messages to the API Client on operational issues.
+                type: array
+                items:
+                  $ref: '#/components/schemas/clientMessageInformation'
         application/xml:
           schema:
             description: 
