@@ -1759,7 +1759,7 @@ components:
               such as commercial invoices in an accounts' receivable system, in an unstructured form.
           type: array
           minItems: 1
-          maxItems: 1
+          maxItems: 3
           items:
             $ref: '#/components/schemas/Max140Text'
           example:
