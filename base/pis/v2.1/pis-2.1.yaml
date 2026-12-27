@@ -1,6 +1,6 @@
 openapi: 3.0.1
 info:
-  contact:
+  contact: 
     email: aka@ema.com.ua
     name: Open API Group - A Ukrainian Standards Initiative
     url: https://www.ema.com.ua/business/openapigroup/
@@ -1390,7 +1390,7 @@ components:
         rfrdDocInf:
           tp:
             cdOrPrtry:
-              prtry: 'Рахунок'
+              prtry: 'Договір'
           nb: '15'
           rltdDt: '2026-12-01'
         taxRmt:
