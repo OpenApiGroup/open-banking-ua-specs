@@ -5474,7 +5474,7 @@ components:
               * ultimateDebtor
               In addition, the attributes
               * purposeCode
-              * remittanceInformationStructured - в Україні використовується
+              * remittanceInformationStructured
               are always available on entry level if sup-ported by the related payment product.
           type: array
           items: 
